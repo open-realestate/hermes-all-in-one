@@ -1,7 +1,9 @@
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash ca-certificates curl git nodejs npm \
+    && apt-get install -y --no-install-recommends bash ca-certificates curl git gnupg \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg \
     && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \
@@ -24,6 +26,8 @@ RUN printf "__version__ = '%s'\n" "$HERMES_WEBUI_VERSION" > /app/vendor/hermes-w
     && uv pip install --system --no-cache -r /app/vendor/hermes-webui/requirements.txt \
     && uv pip install --system --no-cache -r /app/requirements-control-plane.txt \
     && uv pip install --system --no-cache "mcp>=1.24.0" \
+    && npm install --prefix /app/vendor/hermes-agent/scripts/whatsapp-bridge \
+        --no-fund --no-audit --progress=false \
     && chmod +x /app/start.sh \
     && mkdir -p /data/.hermes /data/webui /data/workspace \
     && touch /.within_container
